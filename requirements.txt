@@ -1,0 +1,33 @@
+# Monkeytype Clone - Development Requirements
+# This is a frontend-only application. No server-side dependencies required.
+
+# Development Tools (Optional)
+# ============================
+# Uncomment the following if you want to set up a local development server
+
+# Python 3 Simple HTTP Server (built-in)
+# Usage: python -m http.server 8000
+
+# Node.js Development Server (optional)
+# npm install -g live-server
+# Usage: live-server --port=8000
+
+# Firebase Hosting (optional for deployment)
+# npm install -g firebase-tools
+# Usage: firebase serve
+
+# Testing Tools (optional)
+# ========================
+# npm install -g jest
+# npm install -g puppeteer
+
+# Build Tools (optional)
+# ======================
+# npm install -g webpack
+# npm install -g parcel
+
+# Note: This application runs entirely in the browser and uses:
+# - Firebase (loaded via CDN)
+# - BroadcastChannel API (built-in browser API)
+# - LocalStorage API (built-in browser API)
+# - No external dependencies required for runtime

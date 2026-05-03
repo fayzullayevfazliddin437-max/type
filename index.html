@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>monkeytype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #323437;
+  --sub-bg: #2c2e31;
+  --main: #e2b714;
+  --caret: #e2b714;
+  --text: #d1d0c5;
+  --sub: #646669;
+  --sub-alt: #3e4042;
+  --error: #ca4754;
+  --error-extra: #7e2a33;
+}
+
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Roboto Mono', monospace; font-size: 16px; overflow-x: hidden; }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ===== AUTH SCREEN ===== */
+#auth-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 20px;
+}
+
+.auth-box {
+  background: var(--sub-bg);
+  border: 1px solid var(--sub-alt);
+  border-radius: 16px;
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 400px;
+  animation: fadeUp 0.35s ease;
+}
+
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--main);
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 32px;
+}
+
+.auth-logo-icon {
+  width: 38px; height: 28px;
+  border: 2px solid var(--main);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: var(--sub-alt);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 24px;
+}
+
+.auth-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--sub);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 13px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.auth-tab.active { background: var(--sub-bg); color: var(--main); }
+
+.auth-field {
+  margin-bottom: 14px;
+}
+
+.auth-field label {
+  display: block;
+  font-size: 11px;
+  color: var(--sub);
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+
+.auth-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--sub-alt);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.auth-input:focus { border-color: var(--main); }
+.auth-input::placeholder { color: var(--sub); }
+
+.auth-submit {
+  width: 100%;
+  background: var(--main);
+  border: none;
+  border-radius: 8px;
+  color: var(--bg);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 13px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.auth-submit:hover { opacity: 0.88; }
+.auth-submit:active { transform: scale(0.98); }
+
+.auth-err {
+  color: var(--error);
+  font-size: 12px;
+  margin-top: 10px;
+  text-align: center;
+  min-height: 18px;
+}
+
+/* ===== GAME SCREEN ===== */
+#game-screen { display: none; flex-direction: column; min-height: 100vh; }
+
+/* HEADER */
+#header {
+  display: flex; align-items: center; padding: 16px 32px; gap: 20px;
+  border-bottom: 1px solid var(--sub-alt); flex-shrink: 0;
+}
+
+.logo { display: flex; align-items: center; gap: 10px; color: var(--main); font-size: 20px; font-weight: 400; text-decoration: none; flex-shrink: 0; }
+.logo-icon { width: 36px; height: 26px; border: 2px solid var(--main); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; }
+
+.header-icons { display: flex; gap: 16px; margin-left: 16px; }
+.header-icon { color: var(--sub); cursor: pointer; font-size: 16px; transition: color 0.15s; background: none; border: none; padding: 4px; }
+.header-icon:hover { color: var(--text); }
+.header-icon.active { color: var(--main); }
+
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+.user-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--sub-bg); border: 1px solid var(--sub-alt);
+  border-radius: 8px; padding: 6px 12px; font-size: 13px; color: var(--text);
+}
+
+.user-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--main); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--bg); font-weight: 500;
+}
+
+.logout-btn {
+  background: none; border: none; color: var(--sub); font-family: 'Roboto Mono', monospace;
+  font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 5px; transition: all 0.15s;
+}
+.logout-btn:hover { color: var(--error); background: var(--sub-alt); }
+
+/* TOOLBAR */
+#toolbar { display: flex; align-items: center; justify-content: center; padding: 10px 32px; flex-shrink: 0; }
+#toolbar-inner { display: flex; align-items: center; background: var(--sub-bg); border-radius: 12px; padding: 6px 12px; gap: 2px; flex-wrap: wrap; }
+.tb-sep { width: 1px; height: 16px; background: var(--sub-alt); margin: 0 8px; flex-shrink: 0; }
+.tb-btn { background: none; border: none; color: var(--sub); font-family: 'Roboto Mono', monospace; font-size: 13px; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: color 0.12s; display: flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; }
+.tb-btn:hover { color: var(--text); }
+.tb-btn.active { color: var(--main); }
+
+/* MAIN */
+#main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 32px; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+/* MP PANEL */
+#mp-panel { width: 100%; max-width: 900px; margin-bottom: 20px; }
+#mp-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+#mp-status { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 8px; }
+.mp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sub); display: inline-block; }
+.mp-dot.connected { background: #4CAF50; }
+.mp-dot.waiting { background: var(--main); animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+#room-info { font-size: 12px; color: var(--sub); margin-left: auto; }
+#room-id-display { color: var(--main); cursor: pointer; text-decoration: underline dotted; }
+
+#players-progress { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.player-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--sub-bg); border-radius: 8px; border: 1px solid var(--sub-alt); }
+.player-name { font-size: 13px; color: var(--text); width: 120px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-name.me { color: var(--main); }
+.player-progress-wrap { flex: 1; height: 6px; background: var(--sub-alt); border-radius: 3px; overflow: hidden; }
+.player-progress-bar { height: 100%; border-radius: 3px; transition: width 0.3s ease; background: var(--sub); }
+.player-progress-bar.me { background: var(--main); }
+.player-stats { font-size: 11px; color: var(--sub); width: 140px; text-align: right; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; }
+.player-stats .wpm-val { color: var(--text); font-weight: 500; }
+.player-stats .acc-val { color: var(--text); font-size: 10px; }
+.player-stats .err-val { color: var(--error); font-size: 10px; }
+
+/* MP LOBBY */
+#mp-lobby {
+  display: none;
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+  padding: 40px 20px;
+  animation: fadeUp 0.25s ease;
+}
+
+#mp-lobby h2 { color: var(--main); font-size: 22px; font-weight: 400; margin-bottom: 8px; }
+#mp-lobby p { color: var(--sub); font-size: 14px; margin-bottom: 28px; }
+
+.mp-users-list {
+  background: var(--sub-alt);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.mp-users-list-title {
+  font-size: 11px;
+  color: var(--sub);
+  margin-bottom: 10px;
+  letter-spacing: 0.06em;
+}
+
+.mp-user-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sub-bg);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.mp-user-item:last-child { border-bottom: none; }
+
+.mp-user-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--main); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--bg); font-weight: 500; flex-shrink: 0;
+}
+
+/* ✅ FIX: Online user action buttons */
+.mp-user-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mp-user-action-btn {
+  background: none;
+  border: 1px solid var(--sub-alt);
+  border-radius: 6px;
+  color: var(--sub);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.mp-user-action-btn:hover { color: var(--text); border-color: var(--sub); }
+.mp-user-action-btn.join-btn { color: var(--main); border-color: var(--main); }
+.mp-user-action-btn.join-btn:hover { background: var(--main); color: var(--bg); }
+.mp-user-action-btn.invite-btn:hover { color: var(--text); }
+
+.mp-input { background: var(--sub-bg); border: 1px solid var(--sub-alt); border-radius: 8px; color: var(--text); font-family: 'Roboto Mono', monospace; font-size: 14px; padding: 12px 16px; width: 100%; margin-bottom: 12px; outline: none; transition: border-color 0.15s; }
+.mp-input:focus { border-color: var(--main); }
+.mp-input::placeholder { color: var(--sub); }
+
+.mp-btn { background: var(--main); border: none; border-radius: 8px; color: var(--bg); font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 500; padding: 12px 28px; cursor: pointer; width: 100%; margin-bottom: 10px; transition: opacity 0.15s; }
+.mp-btn:hover { opacity: 0.88; }
+.mp-btn.secondary { background: var(--sub-bg); color: var(--text); border: 1px solid var(--sub-alt); }
+.mp-btn.secondary:hover { border-color: var(--sub); }
+.mp-or { color: var(--sub); font-size: 13px; margin: 8px 0; }
+
+/* LANG */
+#lang-display { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); margin-bottom: 20px; cursor: pointer; transition: color 0.15s; }
+#lang-display:hover { color: var(--text); }
+
+/* TEST */
+#test-area { width: 100%; max-width: 900px; position: relative; }
+#counter { font-size: 32px; color: var(--main); font-weight: 300; margin-bottom: 10px; min-height: 40px; }
+#words-wrap { position: relative; height: 130px; overflow: hidden; cursor: default; margin-bottom: 16px; }
+#words { position: absolute; top: 0; left: 0; width: 100%; font-size: 24px; line-height: 1.65; color: var(--sub); letter-spacing: 0.01em; transition: top 0.1s ease; word-break: break-word; }
+.word { display: inline-flex; align-items: center; margin-right: 10px; position: relative; }
+.word.extra-error::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--error); border-radius: 1px; }
+letter { display: inline-block; position: relative; }
+letter.correct { color: var(--text); }
+letter.wrong { color: var(--error); }
+letter.extra { color: var(--error-extra); text-decoration: underline dotted; }
+
+#caret { position: absolute; width: 2px; background: var(--caret); border-radius: 2px; pointer-events: none; z-index: 20; transition: left 0.05s ease, top 0.08s ease; animation: caretBlink 1.05s step-end infinite; }
+@keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+#caret.active { animation: none; opacity: 1; }
+
+.other-caret { position: absolute; width: 2px; border-radius: 2px; pointer-events: none; z-index: 19; opacity: 0.7; }
+.other-caret-label { position: absolute; top: -16px; left: 2px; font-size: 9px; white-space: nowrap; padding: 1px 4px; border-radius: 3px; opacity: 0.8; }
+
+#hint { text-align: center; color: var(--sub); font-size: 13px; margin-top: 8px; transition: opacity 0.3s; }
+#hint kbd { background: var(--sub-alt); border-radius: 3px; padding: 2px 6px; font-size: 11px; font-family: inherit; }
+
+/* RESULTS */
+#results { display: none; width: 100%; max-width: 900px; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.result-hero { display: flex; gap: 40px; align-items: flex-end; margin-bottom: 24px; }
+.result-block { display: flex; flex-direction: column; }
+.result-label { font-size: 12px; color: var(--sub); margin-bottom: 2px; letter-spacing: 0.08em; }
+.result-big { font-size: 72px; font-weight: 300; color: var(--main); line-height: 1; }
+.result-med { font-size: 40px; font-weight: 300; color: var(--text); line-height: 1; }
+.result-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+.result-stat { background: var(--sub-bg); border-radius: 8px; padding: 12px 14px; }
+.rs-label { font-size: 11px; color: var(--sub); margin-bottom: 4px; }
+.rs-val { font-size: 18px; color: var(--text); }
+.rs-val sub { font-size: 12px; color: var(--sub); }
+#chart-wrap { background: var(--sub-bg); border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+#chart-wrap canvas { width: 100% !important; height: 90px !important; display: block; }
+
+#mp-result-table { display: none; background: var(--sub-bg); border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+#mp-result-table table { width: 100%; border-collapse: collapse; }
+#mp-result-table th { font-size: 12px; color: var(--sub); text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--sub-alt); font-weight: 400; }
+#mp-result-table td { font-size: 14px; color: var(--text); padding: 8px 12px; }
+#mp-result-table tr.winner td { color: var(--main); }
+#mp-result-table .medal { font-size: 16px; }
+
+.action-row { display: flex; justify-content: center; gap: 12px; margin-top: 4px; }
+.restart-btn { background: none; border: none; color: var(--sub); font-family: 'Roboto Mono', monospace; font-size: 14px; cursor: pointer; padding: 10px 20px; border-radius: 8px; transition: all 0.15s; display: flex; align-items: center; gap: 8px; }
+.restart-btn:hover { background: var(--sub-bg); color: var(--text); }
+.restart-btn.primary { color: var(--main); }
+
+/* FOOTER */
+#footer { border-top: 1px solid var(--sub-alt); padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
+.footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.footer-link { color: var(--sub); font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: color 0.15s; text-decoration: none; }
+.footer-link:hover { color: var(--text); }
+.footer-right { display: flex; gap: 20px; align-items: center; }
+.footer-theme { font-size: 12px; color: var(--sub); }
+
+#hidden-input { position: fixed; opacity: 0; pointer-events: none; top: -9999px; left: -9999px; }
+
+#caps-warn { display: none; background: var(--sub-bg); border: 1px solid var(--main); color: var(--main); font-size: 12px; padding: 8px 16px; border-radius: 8px; margin-bottom: 12px; text-align: center; width: 100%; max-width: 900px; }
+
+.notif { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--sub-bg); border: 1px solid var(--sub-alt); color: var(--text); font-size: 13px; padding: 10px 20px; border-radius: 8px; z-index: 1000; animation: notifIn 0.2s ease, notifOut 0.3s ease 2.5s forwards; pointer-events: none; white-space: nowrap; }
+@keyframes notifIn { from { opacity:0; transform: translateX(-50%) translateY(8px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
+@keyframes notifOut { to { opacity:0; } }
+
+/* THEMES */
+.serika { --bg:#323437; --sub-bg:#2c2e31; --main:#e2b714; --text:#d1d0c5; --sub:#646669; --sub-alt:#3e4042; --error:#ca4754; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .auth-box { padding: 28px 20px; }
+  #header { padding: 10px 16px; gap: 10px; flex-wrap: wrap; }
+  .logo { font-size: 16px; }
+  .logo-icon { width: 28px; height: 22px; font-size: 11px; }
+  .header-icons { gap: 8px; margin-left: 8px; }
+  .header-icon { font-size: 14px; padding: 3px; }
+  .header-right { gap: 8px; }
+  .user-badge { padding: 5px 8px; font-size: 12px; }
+  .logout-btn { font-size: 11px; padding: 3px 6px; }
+  #toolbar { padding: 6px 12px; }
+  #toolbar-inner { padding: 4px 8px; gap: 1px; justify-content: center; }
+  .tb-btn { font-size: 11px; padding: 4px 7px; }
+  .tb-sep { margin: 0 4px; }
+  #main { padding: 12px 16px; }
+  #words { font-size: 18px; line-height: 1.7; }
+  #words-wrap { height: 105px; }
+  #counter { font-size: 26px; }
+  .player-name { width: 80px; font-size: 12px; }
+  .player-stats { width: 70px; font-size: 11px; }
+  #mp-bar { flex-wrap: wrap; gap: 6px; }
+  #mp-lobby { padding: 20px 12px; }
+  #mp-lobby h2 { font-size: 18px; }
+  .result-big { font-size: 52px; }
+  .result-med { font-size: 30px; }
+  .result-hero { gap: 20px; flex-wrap: wrap; }
+  .result-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #footer { padding: 10px 16px; }
+  .footer-links { gap: 10px; }
+  #hint { font-size: 11px; }
+  .notif { font-size: 12px; padding: 8px 14px; max-width: 90vw; white-space: normal; text-align: center; }
+}
+
+@media (max-width: 480px) {
+  .auth-box { padding: 24px 16px; border-radius: 12px; }
+  .auth-logo { font-size: 18px; margin-bottom: 20px; }
+  #header { padding: 8px 12px; gap: 6px; }
+  .logo span, .logo-text { display: none; }
+  .header-icons { gap: 6px; margin-left: 4px; }
+  .header-icon { font-size: 16px; padding: 6px; }
+  .user-badge { padding: 4px 8px; font-size: 11px; gap: 5px; }
+  #user-name-hdr { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logout-btn { font-size: 10px; }
+  #toolbar { padding: 4px 8px; overflow-x: auto; }
+  #toolbar::-webkit-scrollbar { display: none; }
+  #toolbar-inner { flex-wrap: nowrap; min-width: max-content; padding: 4px 6px; border-radius: 10px; }
+  .tb-btn { font-size: 11px; padding: 5px 8px; }
+  #main { padding: 10px 12px; justify-content: flex-start; padding-top: 20px; }
+  #words { font-size: 15px; line-height: 1.75; }
+  #words-wrap { height: 90px; margin-bottom: 12px; }
+  #counter { font-size: 22px; margin-bottom: 6px; }
+  #mp-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+  #room-info { margin-left: 0 !important; font-size: 11px; flex-wrap: wrap; }
+  #room-id-display { font-size: 14px !important; letter-spacing: 1px !important; }
+  .player-row { padding: 6px 10px; gap: 6px; }
+  .player-name { width: 70px; font-size: 11px; }
+  .player-stats { width: 60px; font-size: 10px; }
+  #mp-lobby { padding: 16px 10px; max-width: 100%; }
+  #mp-lobby p { font-size: 13px; margin-bottom: 16px; }
+  .mp-btn { padding: 11px 16px; font-size: 13px; }
+  .mp-input { padding: 10px 12px; font-size: 13px; }
+  .result-big { font-size: 44px; }
+  .result-med { font-size: 26px; }
+  .result-hero { gap: 16px; margin-bottom: 16px; }
+  .result-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .result-stat { padding: 10px 10px; }
+  .rs-val { font-size: 15px; }
+  .action-row { flex-direction: column; align-items: center; gap: 6px; }
+  .restart-btn { width: 100%; justify-content: center; padding: 12px; }
+  #mp-result-table th, #mp-result-table td { padding: 6px 8px; font-size: 12px; }
+  #hint { font-size: 10px; line-height: 1.6; }
+  #hint kbd { font-size: 9px; padding: 1px 4px; }
+  #lang-display { font-size: 12px; margin-bottom: 12px; }
+  #footer { padding: 8px 12px; }
+  .footer-links { gap: 8px; }
+  .footer-link { font-size: 10px; }
+  .footer-right { gap: 10px; }
+  .footer-theme { font-size: 10px; }
+  .mp-user-action-btn { font-size: 10px; padding: 2px 6px; }
+}
+
+@media (max-width: 360px) {
+  #words { font-size: 13px; }
+  #words-wrap { height: 80px; }
+  .result-grid { grid-template-columns: repeat(2, 1fr); }
+  .result-big { font-size: 38px; }
+  .result-med { font-size: 22px; }
+  .tb-btn { font-size: 10px; padding: 4px 6px; }
+  .player-name { width: 60px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .header-icon { padding: 8px; font-size: 18px; }
+  .tb-btn { padding: 8px 10px; min-height: 36px; }
+  .mp-btn { padding: 14px; }
+  .restart-btn { padding: 14px 20px; min-height: 44px; }
+  .auth-submit { padding: 15px; }
+  .mp-user-item { padding: 10px 0; }
+  .mp-user-action-btn { padding: 6px 10px; min-height: 36px; }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  #main { padding: 8px 16px; justify-content: flex-start; }
+  #words-wrap { height: 80px; }
+  #words { font-size: 16px; }
+  .result-hero { flex-direction: row; flex-wrap: wrap; }
+  .result-grid { grid-template-columns: repeat(5, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⌨</div>
+      monkeytype
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Kirish</button>
+      <button class="auth-tab" id="tab-reg" onclick="switchTab('reg')">Ro'yxatdan o'tish</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="auth-field">
+        <label>ISM (USERNAME)</label>
+        <input class="auth-input" id="login-username" type="text" placeholder="ismingiz" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="auth-field">
+        <label>PAROL</label>
+        <input class="auth-input" id="login-password" type="password" placeholder="••••••••">
+      </div>
+      <button class="auth-submit" onclick="doLogin()">Kirish →</button>
+      <div class="auth-err" id="login-err"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-reg" style="display:none">
+      <div class="auth-field">
+        <label>ISM (USERNAME)</label>
+        <input class="auth-input" id="reg-username" type="text" placeholder="ismingiz" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="auth-field">
+        <label>PAROL</label>
+        <input class="auth-input" id="reg-password" type="password" placeholder="••••••••" minlength="4">
+      </div>
+      <div class="auth-field">
+        <label>PAROLNI TASDIQLASH</label>
+        <input class="auth-input" id="reg-password2" type="password" placeholder="••••••••">
+      </div>
+      <button class="auth-submit" onclick="doRegister()">Ro'yxatdan o'tish →</button>
+      <div class="auth-err" id="reg-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="game-screen">
+
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">⌨</div>
+    monkeytype
+  </div>
+  <div class="header-icons">
+    <button class="header-icon" title="klaviatura">⌨</button>
+    <button class="header-icon" title="leaderboard">👑</button>
+    <button class="header-icon active" id="mpToggleBtn" onclick="toggleMultiplayer()" title="multiplayer">🔗</button>
+    <button class="header-icon" title="mavzuni o'zgartirish" onclick="cycleTheme()">⚙</button>
+  </div>
+  <div class="header-right">
+    <div class="user-badge">
+      <div class="user-avatar" id="user-avatar-hdr">?</div>
+      <span id="user-name-hdr">—</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">chiqish</button>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <div id="toolbar-inner">
+    <button class="tb-btn" id="opt-punct" onclick="toggleOpt('punct')">
+      <span>@</span> punktuatsiya
+    </button>
+    <button class="tb-btn" id="opt-nums" onclick="toggleOpt('nums')">
+      <span>#</span> raqamlar
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <button class="tb-btn" id="mode-time" onclick="setMode('time')">⏱ vaqt</button>
+    <button class="tb-btn active" id="mode-words" onclick="setMode('words')">A so'zlar</button>
+    <button class="tb-btn" id="mode-quote" onclick="setMode('quote')">" iqtibos</button>
+    <button class="tb-btn" id="mode-zen" onclick="setMode('zen')">△ zen</button>
+
+    <div class="tb-sep" id="lim-sep"></div>
+    <div id="limit-opts" style="display:flex;align-items:center;gap:2px;"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- MP LOBBY -->
+  <div id="mp-lobby">
+    <h2>🔗 multiplayer</h2>
+    <p>Do'stlaringiz bilan birga yozing!</p>
+
+    <div class="mp-users-list" id="online-users-list">
+      <div class="mp-users-list-title">ONLAYN O'YINCHILAR</div>
+      <div id="online-users-body">Yuklanmoqda...</div>
+    </div>
+
+    <button class="mp-btn" onclick="createRoom()">🏠 Yangi xona yaratish</button>
+    <div class="mp-or">yoki xona kodi orqali</div>
+    <input class="mp-input" id="room-join-input" placeholder="Xona kodi (masalan: ABC123)" maxlength="8" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+    <button class="mp-btn secondary" onclick="joinRoom()">🚪 Xonaga qo'shilish</button>
+    <br>
+    <button class="mp-btn secondary" onclick="cancelMP()" style="opacity:0.6;margin-top:8px">Solo rejimga qaytish</button>
+  </div>
+
+  <!-- TEST CONTAINER -->
+  <div id="test-container" style="width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;">
+
+    <div id="mp-panel" style="display:none;width:100%">
+      <div id="mp-bar">
+        <div id="mp-status">
+          <span class="mp-dot" id="mp-dot"></span>
+          <span id="mp-status-text">Ulanmoqda...</span>
+        </div>
+        <div id="room-info" style="display:none;display:flex;align-items:center;gap:8px;margin-left:auto;">
+          <span style="color:var(--sub);font-size:12px;">Xona kodi:</span>
+          <span id="room-id-display" onclick="copyRoomId()" title="nusxalash uchun bosing"
+            style="color:var(--main);font-size:16px;font-weight:500;cursor:pointer;border:1px dashed var(--main);border-radius:6px;padding:3px 10px;letter-spacing:2px;">—</span>
+          <button onclick="copyRoomId()" style="background:var(--main);color:var(--bg);border:none;border-radius:5px;padding:3px 8px;font-size:11px;font-family:inherit;cursor:pointer;">📋 nusxa</button>
+        </div>
+      </div>
+      <div id="players-progress"></div>
+    </div>
+
+    <div id="caps-warn">⚠ Caps Lock yoniq!</div>
+
+    <div id="lang-display" onclick="cycleLang()">
+      🌐 <span id="lang-name">english</span>
+    </div>
+
+    <div id="counter"></div>
+
+    <div id="test-area">
+      <div id="words-wrap">
+        <div id="words"></div>
+        <div id="caret"></div>
+      </div>
+    </div>
+
+    <div id="hint">boshlash uchun yozing &nbsp;|&nbsp; <kbd>tab</kbd> — qayta boshlash &nbsp;|&nbsp; <kbd>esc</kbd> — to'xtatish</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="result-hero">
+      <div class="result-block">
+        <div class="result-label">wpm</div>
+        <div class="result-big" id="r-wpm">0</div>
+      </div>
+      <div class="result-block">
+        <div class="result-label">aniqlik</div>
+        <div class="result-med" id="r-acc">0%</div>
+      </div>
+      <div class="result-block">
+        <div class="result-label">raw</div>
+        <div class="result-med" id="r-raw">0</div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="rs-label">test turi</div><div class="rs-val" id="r-mode">—</div></div>
+      <div class="result-stat"><div class="rs-label">vaqt</div><div class="rs-val" id="r-time">0<sub>s</sub></div></div>
+      <div class="result-stat"><div class="rs-label">belgilar</div><div class="rs-val" id="r-chars">0</div></div>
+      <div class="result-stat"><div class="rs-label">izchillik</div><div class="rs-val" id="r-cons">0%</div></div>
+      <div class="result-stat"><div class="rs-label">xatolar</div><div class="rs-val" id="r-err">0</div></div>
+    </div>
+    <div id="mp-result-table">
+      <table>
+        <thead><tr><th>#</th><th>Ism</th><th>WPM</th><th>Aniqlik</th><th>Vaqt</th></tr></thead>
+        <tbody id="mp-result-body"></tbody>
+      </table>
+    </div>
+    <div id="chart-wrap"><canvas id="wpm-canvas"></canvas></div>
+    <div class="action-row">
+      <button class="restart-btn primary" onclick="restart()">↺ qayta boshlash</button>
+      <button class="restart-btn" onclick="restart(true)">↻ yangi test</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div id="footer">
+  <div class="footer-links">
+    <a class="footer-link" onclick="openModal('contact')">📬 aloqa</a>
+    <a class="footer-link" onclick="openModal('support')">💬 yordam</a>
+    <a class="footer-link" onclick="openModal('terms')">📜 shartlar</a>
+    <a class="footer-link" onclick="openModal('privacy')">🔒 maxfiylik</a>
+  </div>
+  <div class="footer-right">
+    <span class="footer-theme" id="theme-label">serika dark</span>
+    <span class="footer-theme">v1.0.0</span>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div id="modal-overlay" onclick="closeModal(event)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:2000;align-items:center;justify-content:center;padding:20px;">
+  <div id="modal-box" style="background:var(--sub-bg);border:1px solid var(--sub-alt);border-radius:16px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;position:relative;animation:fadeUp 0.25s ease;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0;">
+      <h2 id="modal-title" style="color:var(--main);font-size:18px;font-weight:400;"></h2>
+      <button onclick="closeModal()" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;padding:4px;line-height:1;">✕</button>
+    </div>
+    <div id="modal-body" style="padding:16px 24px 24px;color:var(--text);font-size:14px;line-height:1.8;"></div>
+  </div>
+</div>
+
+</div><!-- /game-screen -->
+
+<input id="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" style="position:fixed;opacity:0;pointer-events:none;top:50%;left:50%;width:1px;height:1px;">
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp, enableNetwork } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBwMlfsSSUKrTS3wb4i2mKFqcuHkPWDsAk",
+  authDomain: "monkeytype-51bf8.firebaseapp.com",
+  projectId: "monkeytype-51bf8",
+  storageBucket: "monkeytype-51bf8.firebasestorage.app",
+  messagingSenderId: "211451053976",
+  appId: "1:211451053976:web:60fe792ec7f682f7c54ded",
+  measurementId: "G-NCGBTVWQV1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+enableNetwork(db).catch(() => {});
+
+window._fbAuth = auth;
+window._fbDb = db;
+window._fbFns = {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+  doc, setDoc, getDoc, serverTimestamp
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    window._fbUser = user;
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      const data = snap.exists() ? snap.data() : {};
+      window._fbUserData = data;
+      currentUser = data.username || user.displayName || user.email.split('@')[0];
+    } catch (e) {
+      window._fbUserData = {};
+      currentUser = user.displayName || user.email.split('@')[0];
+    }
+    enterGame();
+  } else {
+    window._fbUser = null;
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('game-screen').style.display = 'none';
+  }
+});
+</script>
+
+<script>
+// ===== AUTH HELPERS =====
+const FB_CONFIGURED = () => {
+  try { return window._fbAuth && window._fbAuth.app.options.apiKey !== 'YOUR_API_KEY'; }
+  catch { return false; }
+};
+
+function ls_getUsers() { try { return JSON.parse(localStorage.getItem('mt_users') || '{}'); } catch { return {}; } }
+function ls_saveUsers(u) { localStorage.setItem('mt_users', JSON.stringify(u)); }
+function ls_getSession() { return localStorage.getItem('mt_session') || null; }
+function ls_setSession(u) { localStorage.setItem('mt_session', u); }
+function ls_clearSession() { localStorage.removeItem('mt_session'); }
+
+// ===== AUTH STATE =====
+let currentUser = null;
+
+function setAuthLoading(formId, loading) {
+  const btn = document.querySelector(`#${formId} .auth-submit`);
+  if (btn) { btn.disabled = loading; btn.style.opacity = loading ? '0.6' : '1'; btn.textContent = loading ? 'Kutilmoqda...' : (formId === 'form-login' ? 'Kirish →' : 'Ro\'yxatdan o\'tish →'); }
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-reg').classList.toggle('active', tab === 'reg');
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-reg').style.display = tab === 'reg' ? 'block' : 'none';
+  document.getElementById('login-err').textContent = '';
+  document.getElementById('reg-err').textContent = '';
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-err');
+  if (!username || !password) { errEl.textContent = '❌ Barcha maydonlarni to\'ldiring'; return; }
+
+  setAuthLoading('form-login', true);
+
+  if (FB_CONFIGURED()) {
+    const email = username + '@monkeytype.uz';
+    try {
+      const cred = await window._fbFns.signInWithEmailAndPassword(window._fbAuth, email, password);
+      window._fbUser = cred.user;
+      try {
+        const snap = await window._fbFns.getDoc(window._fbFns.doc(window._fbDb, 'users', cred.user.uid));
+        window._fbUserData = snap.exists() ? snap.data() : {};
+      } catch {
+        window._fbUserData = {};
+      }
+      currentUser = window._fbUserData.username || username;
+      ls_setSession(currentUser);
+      enterGame();
+    } catch (e) {
+      const msg = e.code === 'auth/user-not-found' ? '❌ Bunday foydalanuvchi topilmadi'
+                : e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential' ? '❌ Parol noto\'g\'ri'
+                : e.code === 'auth/too-many-requests' ? '❌ Juda ko\'p urinish. Keyinroq urinib ko\'ring'
+                : '❌ Xatolik: ' + e.message;
+      errEl.textContent = msg;
+    }
+  } else {
+    const users = ls_getUsers();
+    if (!users[username]) { errEl.textContent = '❌ Bunday foydalanuvchi topilmadi'; setAuthLoading('form-login', false); return; }
+    if (users[username].password !== btoa(password)) { errEl.textContent = '❌ Parol noto\'g\'ri'; setAuthLoading('form-login', false); return; }
+    ls_setSession(username);
+    currentUser = username;
+    enterGame();
+  }
+  setAuthLoading('form-login', false);
+}
+
+async function doRegister() {
+  const username = document.getElementById('reg-username').value.trim().toLowerCase();
+  const password = document.getElementById('reg-password').value;
+  const password2 = document.getElementById('reg-password2').value;
+  const errEl = document.getElementById('reg-err');
+
+  if (!username || !password || !password2) { errEl.textContent = '❌ Barcha maydonlarni to\'ldiring'; return; }
+  if (username.length < 2) { errEl.textContent = '❌ Ism kamida 2 ta belgi'; return; }
+  if (!/^[a-z0-9_]+$/.test(username)) { errEl.textContent = '❌ Faqat lotin harflari, raqamlar va _'; return; }
+  if (password.length < 4) { errEl.textContent = '❌ Parol kamida 4 ta belgi'; return; }
+  if (password !== password2) { errEl.textContent = '❌ Parollar mos emas'; return; }
+
+  setAuthLoading('form-reg', true);
+
+  if (FB_CONFIGURED()) {
+    const email = username + '@monkeytype.uz';
+    try {
+      const cred = await window._fbFns.createUserWithEmailAndPassword(window._fbAuth, email, password);
+      await window._fbFns.updateProfile(cred.user, { displayName: username });
+      window._fbFns.setDoc(window._fbFns.doc(window._fbDb, 'users', cred.user.uid), {
+        username, email, joined: window._fbFns.serverTimestamp(), totalTests: 0, bestWpm: 0
+      }).catch(() => {});
+      window._fbUser = cred.user;
+      window._fbUserData = { username };
+      currentUser = username;
+      ls_setSession(username);
+      enterGame();
+    } catch (e) {
+      const msg = e.code === 'auth/email-already-in-use' ? '❌ Bu ism band. Boshqa ism tanlang'
+                : e.code === 'auth/weak-password' ? '❌ Parol juda oddiy'
+                : '❌ Xatolik: ' + e.message;
+      errEl.textContent = msg;
+    }
+  } else {
+    const users = ls_getUsers();
+    if (users[username]) { errEl.textContent = '❌ Bu ism band. Boshqa ism tanlang'; setAuthLoading('form-reg', false); return; }
+    users[username] = { password: btoa(password), joined: Date.now() };
+    ls_saveUsers(users);
+    ls_setSession(username);
+    currentUser = username;
+    enterGame();
+  }
+  setAuthLoading('form-reg', false);
+}
+
+async function doLogout() {
+  if (mpMode) leaveRoom();
+  if (FB_CONFIGURED() && window._fbAuth) {
+    try { await window._fbFns.signOut(window._fbAuth); } catch {}
+  }
+  ls_clearSession();
+  currentUser = null;
+  window._fbUser = null;
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('reg-username').value = '';
+  document.getElementById('reg-password').value = '';
+  document.getElementById('reg-password2').value = '';
+  document.getElementById('login-err').textContent = '';
+  document.getElementById('reg-err').textContent = '';
+  switchTab('login');
+}
+
+function enterGame() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  document.getElementById('user-name-hdr').textContent = currentUser;
+  document.getElementById('user-avatar-hdr').textContent = currentUser.charAt(0).toUpperCase();
+  broadcastPresence();
+  refreshOnlineUsers();
+  init();
+  words = generateWords();
+  buildWords(words);
+  counterEl.textContent = '';
+  hiddenInput.focus();
+  addMobileTapHint();
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const banner = document.getElementById('fb-banner');
+    if (banner) banner.style.display = FB_CONFIGURED() ? 'none' : 'block';
+  }, 500);
+
+  if (!FB_CONFIGURED()) {
+    const sess = ls_getSession();
+    const users = ls_getUsers();
+    if (sess && users[sess]) {
+      currentUser = sess;
+      enterGame();
+    } else {
+      document.getElementById('auth-screen').style.display = 'flex';
+    }
+  }
+});
+
+// ===== MODAL SYSTEM =====
+const MODAL_CONTENT = {
+  contact: {
+    title: '📬 Aloqa',
+    body: `
+      <p style="color:var(--sub);margin-bottom:20px;">Savol yoki takliflaringiz bo'lsa, biz bilan bog'laning.</p>
+      <div style="background:var(--sub-alt);border-radius:10px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:4px;">EMAIL</div>
+        <a href="mailto:fayzullayevfazliddin437@gmail.com" style="color:var(--main);text-decoration:none;font-size:15px;">fayzullayevfazliddin437@gmail.com</a>
+      </div>
+      <div style="background:var(--sub-alt);border-radius:10px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:4px;">TELEGRAM</div>
+        <a href="https://t.me/fz1dn_o1" target="_blank" style="color:var(--main);text-decoration:none;font-size:15px;">@fz1dn_o1</a>
+      </div>
+      <div style="background:var(--sub-alt);border-radius:10px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:4px;">TELEFON</div>
+        <a href="tel:+998947330051" style="color:var(--main);text-decoration:none;font-size:15px;">+998 94 733 00 51</a>
+      </div>
+      <div style="background:var(--sub-alt);border-radius:10px;padding:16px;">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:4px;">ISH VAQTI</div>
+        <div style="color:var(--text);">Dushanba – Juma, 09:00 – 18:00 (UZT)</div>
+      </div>
+      <p style="color:var(--sub);font-size:12px;margin-top:16px;">Odatda 1–2 ish kuni ichida javob beramiz.</p>
+    `
+  },
+  support: {
+    title: '💬 Yordam markazi',
+    body: `
+      <p style="color:var(--sub);margin-bottom:20px;">Ko'p so'raladigan savollar va yordam.</p>
+      <div style="border-bottom:1px solid var(--sub-alt);padding-bottom:14px;margin-bottom:14px;">
+        <div style="color:var(--main);margin-bottom:6px;font-size:13px;">▶ Qanday boshlash kerak?</div>
+        <div style="color:var(--sub);font-size:13px;">Ro'yxatdan o'ting yoki kiring. Test maydoniga bosib yozishni boshlang. Tab — yangi test, Esc — to'xtatish.</div>
+      </div>
+      <div style="border-bottom:1px solid var(--sub-alt);padding-bottom:14px;margin-bottom:14px;">
+        <div style="color:var(--main);margin-bottom:6px;font-size:13px;">▶ Multiplayer qanday ishlaydi?</div>
+        <div style="color:var(--sub);font-size:13px;">🔗 tugmasini bosing → Xona yarating → Xona kodini do'stingizga yuboring. Ikkalangiz bir xil matnni yozasiz, kim tezroq yozsa — g'olib!</div>
+      </div>
+      <div style="border-bottom:1px solid var(--sub-alt);padding-bottom:14px;margin-bottom:14px;">
+        <div style="color:var(--main);margin-bottom:6px;font-size:13px;">▶ WPM nima?</div>
+        <div style="color:var(--sub);font-size:13px;">Words Per Minute — daqiqada necha so'z yozganingiz. Standart: 1 so'z = 5 belgi. 60+ WPM yaxshi, 100+ WPM professional.</div>
+      </div>
+      <div style="border-bottom:1px solid var(--sub-alt);padding-bottom:14px;margin-bottom:14px;">
+        <div style="color:var(--main);margin-bottom:6px;font-size:13px;">▶ Til qanday o'zgartiriladi?</div>
+        <div style="color:var(--sub);font-size:13px;">Test maydonidagi 🌐 belgisiga bosing — English, O'zbek, Русский tillari o'rtasida almashtiradi.</div>
+      </div>
+      <div style="border-bottom:1px solid var(--sub-alt);padding-bottom:14px;margin-bottom:14px;">
+        <div style="color:var(--main);margin-bottom:6px;font-size:13px;">▶ Mavzu (tema) qanday o'zgartiriladi?</div>
+        <div style="color:var(--sub);font-size:13px;">Header dagi ⚙ tugmasini bosing — Serika Dark, Discord, Monokai, Matrix, Nord orasida aylanadi.</div>
+      </div>
+      <div style="padding-bottom:4px;">
+        <div style="color:var(--main);margin-bottom:6px;font-size:13px;">▶ Muammo yuzaga keldi?</div>
+        <div style="color:var(--sub);font-size:13px;">Sahifani yangilang (F5). Agar muammo davom etsa, bizga <a href="mailto:hello@monkeytype.uz" style="color:var(--main);">email</a> yuboring.</div>
+      </div>
+    `
+  },
+  terms: {
+    title: '📜 Foydalanish shartlari',
+    body: `
+      <p style="color:var(--sub);font-size:12px;margin-bottom:20px;">Oxirgi yangilanish: 2025-yil, 1-yanvar</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">1. Qabul qilish</h3>
+      <p style="color:var(--sub);font-size:13px;margin-bottom:16px;">Ushbu platformadan foydalanish orqali siz quyidagi shartlarni qabul qilasiz.</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">2. Hisob yaratish</h3>
+      <p style="color:var(--sub);font-size:13px;margin-bottom:16px;">Foydalanuvchi ismi kamida 2 belgidan iborat bo'lishi va faqat lotin harflari, raqamlar hamda pastki chiziqdan tashkil topishi kerak.</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">3. Taqiqlar</h3>
+      <p style="color:var(--sub);font-size:13px;margin-bottom:16px;">Platformadan quyidagi maqsadlarda foydalanish taqiqlanadi: boshqa foydalanuvchilarga zarar yetkazish, avtomatlashtirilgan bot orqali yozish.</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">4. Xizmat mavjudligi</h3>
+      <p style="color:var(--sub);font-size:13px;">Biz xizmatning uzluksiz ishlashini kafolatlamaymiz.</p>
+    `
+  },
+  privacy: {
+    title: '🔒 Maxfiylik siyosati',
+    body: `
+      <p style="color:var(--sub);font-size:12px;margin-bottom:20px;">Oxirgi yangilanish: 2025-yil, 1-yanvar</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">1. Yig'iladigan ma'lumotlar</h3>
+      <p style="color:var(--sub);font-size:13px;margin-bottom:16px;">Biz faqat quyidagi ma'lumotlarni saqlaymiz: foydalanuvchi ismi, parol (shifrlangan holda), ro'yxatdan o'tish sanasi, yozish natijalari.</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">2. Ma'lumotlardan foydalanish</h3>
+      <p style="color:var(--sub);font-size:13px;margin-bottom:16px;">Sizning ma'lumotlaringiz faqat platformaning ishlashi uchun ishlatiladi. Biz ma'lumotlaringizni uchinchi shaxslarga sotmaymiz.</p>
+      <h3 style="color:var(--main);font-size:14px;font-weight:400;margin-bottom:8px;">3. Hisobni o'chirish</h3>
+      <p style="color:var(--sub);font-size:13px;">Hisobingizni o'chirish uchun bizga <a href="mailto:hello@monkeytype.uz" style="color:var(--main);">email</a> yuboring.</p>
+    `
+  }
+};
+
+function openModal(type) {
+  const content = MODAL_CONTENT[type];
+  if (!content) return;
+  document.getElementById('modal-title').textContent = content.title;
+  document.getElementById('modal-body').innerHTML = content.body;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay') && !e.target.closest('button[onclick="closeModal()"]')) return;
+  document.getElementById('modal-overlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('modal-overlay').style.display === 'flex') {
+    document.getElementById('modal-overlay').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('auth-screen').style.display !== 'none') {
+    if (e.key === 'Enter') {
+      if (document.getElementById('form-login').style.display !== 'none') doLogin();
+      else doRegister();
+    }
+  }
+});
+
+// ===== ONLINE PRESENCE via BroadcastChannel =====
+let presenceChannel = null;
+let onlineUsers = {};
+
+function broadcastPresence() {
+  if (!presenceChannel) {
+    presenceChannel = new BroadcastChannel('mt_presence');
+    presenceChannel.onmessage = (e) => {
+      const d = e.data;
+      if (d.type === 'online' && d.user) {
+        onlineUsers[d.user] = { ts: Date.now(), roomId: d.roomId || null };
+        if (document.getElementById('mp-lobby').style.display !== 'none') refreshOnlineUsers();
+      }
+      if (d.type === 'offline' && d.user) {
+        delete onlineUsers[d.user];
+        if (document.getElementById('mp-lobby').style.display !== 'none') refreshOnlineUsers();
+      }
+      if (d.type === 'ping' && d.user !== currentUser) {
+        presenceChannel.postMessage({ type: 'online', user: currentUser, roomId: roomId });
+      }
+    };
+  }
+  presenceChannel.postMessage({ type: 'online', user: currentUser, roomId: roomId });
+  presenceChannel.postMessage({ type: 'ping', user: currentUser });
+  onlineUsers[currentUser] = { ts: Date.now(), roomId: null };
+
+  setInterval(() => {
+    presenceChannel.postMessage({ type: 'online', user: currentUser, roomId: roomId });
+    const now = Date.now();
+    Object.keys(onlineUsers).forEach(u => {
+      if (now - onlineUsers[u].ts > 10000) delete onlineUsers[u];
+    });
+    if (document.getElementById('mp-lobby').style.display !== 'none') refreshOnlineUsers();
+  }, 4000);
+}
+
+// ✅ FIX: refreshOnlineUsers now shows BOTH "Xonaga qo'shilish" AND "Taklif qilish" buttons
+function refreshOnlineUsers() {
+  const body = document.getElementById('online-users-body');
+  const others = Object.keys(onlineUsers).filter(u => u !== currentUser);
+  if (others.length === 0) {
+    body.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:4px 0;">Hozir boshqa o\'yinchi yo\'q</div>';
+    return;
+  }
+  body.innerHTML = others.map(u => {
+    const info = onlineUsers[u];
+    const theirRoom = info ? info.roomId : null;
+    const joinBtn = theirRoom
+      ? `<button class="mp-user-action-btn join-btn" onclick="joinSpecificRoom('${theirRoom}')">🚪 Qo'shilish</button>`
+      : '';
+    const inviteBtn = `<button class="mp-user-action-btn invite-btn" onclick="inviteUser('${u}')">📨 Taklif</button>`;
+    return `
+      <div class="mp-user-item">
+        <div class="mp-user-avatar">${u.charAt(0).toUpperCase()}</div>
+        <span>${u}</span>
+        ${theirRoom ? `<span style="font-size:10px;color:var(--main);margin-left:4px;">• o'ynaydi</span>` : ''}
+        <div class="mp-user-actions">
+          ${joinBtn}
+          ${inviteBtn}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ✅ NEW: Join a specific room by code (from online user list)
+function joinSpecificRoom(code) {
+  if (!code) return;
+  document.getElementById('room-join-input').value = code;
+  joinRoom();
+}
+
+function inviteUser(username) {
+  if (!roomId) {
+    // Create a room first, then show invite message
+    createRoom();
+    setTimeout(() => {
+      showNotif('📨 ' + username + " ga xona kodini yuboring: " + roomId);
+    }, 200);
+  } else {
+    showNotif('📨 ' + username + " ga xona kodini yuboring: " + roomId);
+  }
+}
+
+// ===== WORD LISTS =====
+const WORDS = {
+  english: ['world','use','what','which','last','increase','stand','run','well','hold','the','be','to','of','and','a','in','that','have','it','for','not','on','with','he','as','you','do','at','this','but','his','by','from','they','we','say','her','she','or','an','will','my','one','all','would','there','their','what','so','up','out','if','about','who','get','which','go','me','when','make','can','like','time','no','just','him','know','take','people','into','year','your','good','some','could','them','see','other','than','then','now','look','only','come','its','over','think','also','back','after','use','two','how','our','work','first','well','way','even','new','want','because','any','these','give','day','most','us','great','between','need','large','often','hand','high','place','hold','turn','help','start','never','next','hard','open','seem','together','white','begin','walk','example','ease','paper','group','always','music','those','both','mark','book','until','mile','river','car','feet','care','second','plain','girl','usual','young','ready','above','ever','red','list','though','feel','talk','bird','soon','body','dog','family','direct'],
+  uzbek: ['va','bu','men','sen','u','biz','siz','ular','ham','lekin','chunki','agar','deb','yoki','emas','bor','bir','ikki','uch','katta','kichik','uy','shahar','davlat','dunyo','vaqt','kun','kecha','ertaga','hozir','keyin','oldin','har','hamma','yaxshi','yomon','yangi','eski','baland','past','uzun','qisqa','issiq','sovuq','oq','qora','qizil','yashil','sariq','ish','kitob','qalam','daftar','stol','stul','eshik','deraza','tog','daryo','dengiz','osmon','quyosh','oy','yulduz','shamol','non','suv','go\'sht','meva','sabzavot','olma','anor','gilos','o\'rik','shaftoli','tarvuz','qovun'],
+  russian: ['и','в','не','на','я','что','тот','быть','с','а','весь','это','как','она','по','но','они','к','у','ты','из','мы','за','вы','так','же','от','сказать','этот','который','мочь','человек','о','один','ещё','бы','такой','только','себя','своё','какой','когда','уже','для','вот','кто','да','говорить','год','знать','мой','до','или','если','время','рука','нет','самый','ни','стать','большой','даже','другой','наш','свой','ну','под','где','дело','есть','сам','раз','чтобы','два','там','чем','без','день','при','стоять','ещё','всегда','работа','жизнь','место','думать','видеть']
+};
+
+const QUOTES = [
+  "The only way to do great work is to love what you do. If you haven't found it yet, keep looking.",
+  "In the middle of every difficulty lies opportunity. Life is what happens when you're busy making other plans.",
+  "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+  "The greatest glory in living lies not in never falling, but in rising every time we fall.",
+  "Your time is limited, so don't waste it living someone else's life. Stay hungry, stay foolish.",
+];
+
+const THEMES = {
+  'serika dark': { bg:'#323437', subBg:'#2c2e31', main:'#e2b714', text:'#d1d0c5', sub:'#646669', subAlt:'#3e4042', error:'#ca4754' },
+  'discord':     { bg:'#36393f', subBg:'#2f3136', main:'#7289da', text:'#dcddde', sub:'#72767d', subAlt:'#40444b', error:'#f04747' },
+  'monokai':     { bg:'#272822', subBg:'#1e1f1c', main:'#ff6188', text:'#fcfcfa', sub:'#727072', subAlt:'#3a3a37', error:'#ff6188' },
+  'matrix':      { bg:'#0d0208', subBg:'#090106', main:'#a8c023', text:'#00ff41', sub:'#2d7a1f', subAlt:'#1a3d12', error:'#ff3131' },
+  'nord':        { bg:'#2e3440', subBg:'#3b4252', main:'#88c0d0', text:'#eceff4', sub:'#4c566a', subAlt:'#434c5e', error:'#bf616a' },
+};
+
+// ===== STATE =====
+let mode = 'words', limit = 10, lang = 'english';
+let opts = { punct: false, nums: false };
+let words = [], wordEls = [];
+let wordIdx = 0, charIdx = 0;
+let correctChars = 0, rawChars = 0, totalErrors = 0;
+let started = false, finished = false;
+let startTime = null;
+let timerInt = null, wpmInt = null;
+let wpmHistory = [], rawHistory = [];
+let scrolled2 = 0;
+let caretTimer = null;
+let themeKeys = Object.keys(THEMES);
+let themeIdx = 0;
+
+// Multiplayer state
+let mpMode = false;
+let roomId = null;
+let myId = null;
+let hostId = null;
+let players = {};
+let channel = null;
+let otherCarets = {};
+
+// Enhanced player state tracking
+let playerStats = {}; // Track detailed stats for each player
+
+const wordsEl = document.getElementById('words');
+const caretEl = document.getElementById('caret');
+const wordsWrap = document.getElementById('words-wrap');
+const counterEl = document.getElementById('counter');
+const hiddenInput = document.getElementById('hidden-input');
+const hintEl = document.getElementById('hint');
+const testContainer = document.getElementById('test-container');
+const resultsEl = document.getElementById('results');
+const mpPanelEl = document.getElementById('mp-panel');
+const lobbyEl = document.getElementById('mp-lobby');
+
+// ===== INIT =====
+function init() {
+  myId = currentUser;
+  setMode('words');
+}
+
+// ===== MODE / LIMIT =====
+const LIMITS = { time: [15,30,60,120], words: [10,25,50,100] };
+
+function rebuildWordsAndLimit() {
+  const limSection = document.getElementById('limit-opts');
+  const limSep = document.getElementById('lim-sep');
+
+  if (mode === 'quote' || mode === 'zen') {
+    limSection.style.display = 'none';
+    if (limSep) limSep.style.display = 'none';
+    limit = mode === 'quote' ? 'quote' : 0;
+    return;
+  }
+
+  const limits = LIMITS[mode] || LIMITS.words;
+  limSection.innerHTML = '';
+  limits.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.className = 'tb-btn' + (l === limit ? ' active' : '');
+    b.id = 'lim-' + l;
+    b.textContent = l;
+    b.onclick = () => setLimit(l);
+    limSection.appendChild(b);
+  });
+  limSection.style.display = 'flex';
+  if (limSep) limSep.style.display = '';
+}
+
+function setMode(m) {
+  if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host o\'zgartira oladi'); return; }
+  mode = m;
+  document.querySelectorAll('[id^="mode-"]').forEach(b => b.classList.remove('active'));
+  const mBtn = document.getElementById('mode-' + m);
+  if (mBtn) mBtn.classList.add('active');
+
+  const limSection = document.getElementById('limit-opts');
+  const limSep = document.getElementById('lim-sep');
+
+  if (m === 'quote' || m === 'zen') {
+    limSection.style.display = 'none';
+    if (limSep) limSep.style.display = 'none';
+    limit = m === 'quote' ? 'quote' : 0;
+    restart(true);
+    return;
+  }
+
+  const limits = LIMITS[m] || LIMITS.words;
+  limSection.innerHTML = '';
+  limits.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.className = 'tb-btn' + (i === 0 ? ' active' : '');
+    b.id = 'lim-' + l;
+    b.textContent = l;
+    b.onclick = () => setLimit(l);
+    limSection.appendChild(b);
+  });
+  limSection.style.display = 'flex';
+  if (limSep) limSep.style.display = '';
+  limit = limits[0];
+  restart(true);
+}
+
+function setLimit(l) {
+  if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host o\'zgartira oladi'); return; }
+  limit = l;
+  document.querySelectorAll('#limit-opts .tb-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('lim-' + l);
+  if (btn) btn.classList.add('active');
+  restart(true);
+}
+
+function toggleOpt(o) {
+  if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host o\'zgartira oladi'); return; }
+  opts[o] = !opts[o];
+  const btn = document.getElementById('opt-' + o);
+  btn.classList.toggle('active', opts[o]);
+  restart(false);
+}
+
+function cycleLang() {
+  if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host o\'zgartira oladi'); return; }
+  const langs = Object.keys(WORDS);
+  const idx = langs.indexOf(lang);
+  lang = langs[(idx + 1) % langs.length];
+  document.getElementById('lang-name').textContent = lang;
+  restart(false);
+}
+
+// ===== WORD GENERATION =====
+function generateWords() {
+  if (mode === 'quote') {
+    return QUOTES[Math.floor(Math.random() * QUOTES.length)].split(' ');
+  }
+  const pool = WORDS[lang];
+  const count = mode === 'time' ? Math.max(200, limit * 4) : (mode === 'zen' ? 300 : limit);
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    let w = pool[Math.floor(Math.random() * pool.length)];
+    if (opts.nums && Math.random() < 0.18) {
+      w = String(Math.floor(Math.random() * 999));
+    }
+    if (opts.punct && Math.random() < 0.22) {
+      const p = [',', '.', '!', '?', ';', ':', '-', '"'][Math.floor(Math.random() * 8)];
+      w += p;
+    }
+    list.push(w);
+  }
+  return list;
+}
+
+// ===== BUILD DOM =====
+function buildWords(wordList) {
+  wordsEl.innerHTML = '';
+  wordEls = [];
+
+  document.querySelectorAll('.other-caret').forEach(e => e.remove());
+  otherCarets = {};
+
+  wordList.forEach((w, wi) => {
+    const div = document.createElement('div');
+    div.className = 'word';
+    div.dataset.wi = wi;
+    [...w].forEach(ch => {
+      const l = document.createElement('letter');
+      l.textContent = ch;
+      div.appendChild(l);
+    });
+    wordEls.push(div);
+    wordsEl.appendChild(div);
+  });
+
+  if (mpMode) {
+    Object.keys(players).forEach(pid => {
+      if (pid !== myId) createOtherCaret(pid);
+    });
+  }
+  updateCaret();
+}
+
+function createOtherCaret(pid) {
+  if (otherCarets[pid]) return;
+  const el = document.createElement('div');
+  el.className = 'other-caret';
+  const color = playerColor(pid);
+  el.style.cssText = `background:${color};position:absolute;width:2px;height:28px;z-index:19;opacity:0.7;border-radius:2px;`;
+  const label = document.createElement('div');
+  label.className = 'other-caret-label';
+  label.style.cssText = `background:${color};color:#fff;font-size:9px;position:absolute;top:-14px;left:2px;padding:1px 4px;border-radius:3px;white-space:nowrap;`;
+  label.textContent = players[pid]?.name || pid.slice(0, 8);
+  el.appendChild(label);
+  wordsWrap.appendChild(el);
+  otherCarets[pid] = el;
+}
+
+const PLAYER_COLORS = ['#7289da','#4CAF50','#ff6188','#00bcd4','#ff9800','#e91e63'];
+function playerColor(pid) {
+  const keys = Object.keys(players).filter(k => k !== myId);
+  const idx = keys.indexOf(pid);
+  return PLAYER_COLORS[Math.abs(idx) % PLAYER_COLORS.length];
+}
+
+// ===== CARET =====
+function updateCaret() {
+  const wdiv = wordEls[wordIdx];
+  if (!wdiv) return;
+  const letters = wdiv.querySelectorAll('letter');
+  let refEl;
+  if (charIdx < letters.length) refEl = letters[charIdx];
+  else if (letters.length) refEl = letters[letters.length - 1];
+  else return;
+
+  const wrapRect = wordsWrap.getBoundingClientRect();
+  const refRect = refEl.getBoundingClientRect();
+  let left = refRect.left - wrapRect.left;
+  if (charIdx >= letters.length) left = refRect.right - wrapRect.left;
+  caretEl.style.left = left + 'px';
+  caretEl.style.top = (refRect.top - wrapRect.top) + 'px';
+  caretEl.style.height = refRect.height + 'px';
+  autoScroll(refRect.top - wrapRect.top);
+}
+
+function positionOtherCaret(pid, wi, ci) {
+  const el = otherCarets[pid];
+  if (!el || !wordEls[wi]) return;
+  const letters = wordEls[wi].querySelectorAll('letter');
+  let refEl;
+  if (ci < letters.length) refEl = letters[ci];
+  else if (letters.length) refEl = letters[letters.length - 1];
+  else return;
+  const wrapRect = wordsWrap.getBoundingClientRect();
+  const refRect = refEl.getBoundingClientRect();
+  let left = refRect.left - wrapRect.left;
+  if (ci >= letters.length) left = refRect.right - wrapRect.left;
+  el.style.left = left + 'px';
+  el.style.top = (refRect.top - wrapRect.top) + 'px';
+  el.style.height = refRect.height + 'px';
+  el.style.display = 'block';
+}
+
+function autoScroll(caretTopInWrap) {
+  const lineH = 40;
+  const threshold = 130 - lineH * 1.2;
+  if (caretTopInWrap > threshold) {
+    scrolled2 += lineH;
+    wordsEl.style.top = -scrolled2 + 'px';
+  }
+}
+
+// ===== TYPING =====
+function handleKeydown(e) {
+  if (document.getElementById('auth-screen').style.display !== 'none') return;
+  const tag = document.activeElement?.tagName;
+  if ((tag === 'INPUT' || tag === 'TEXTAREA') && document.activeElement.id !== 'hidden-input') return;
+
+  if (finished) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host qayta boshlay oladi'); return; }
+      restart();
+    }
+    return;
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host qayta boshlay oladi'); return; }
+    restart();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (mpMode && hostId !== myId) { showNotif('⛔ Faqat host to\'xtatishi mumkin'); return; }
+    if (started) finishTest();
+    return;
+  }
+
+  document.getElementById('caps-warn').style.display =
+    e.getModifierState('CapsLock') ? 'block' : 'none';
+
+  if (e.key.length !== 1 && e.key !== 'Backspace') return;
+  if (!started && e.key.length === 1) startTest();
+  if (!started) return;
+
+  caretEl.classList.add('active');
+  clearTimeout(caretTimer);
+  caretTimer = setTimeout(() => caretEl.classList.remove('active'), 800);
+
+  if (e.key === 'Backspace') {
+    e.preventDefault();
+    doBackspace(e.ctrlKey || e.metaKey);
+    updateCaret();
+    broadcastState();
+    return;
+  }
+
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (charIdx === 0) return;
+    const letters = wordEls[wordIdx].querySelectorAll('letter');
+    for (let i = charIdx; i < letters.length; i++) {
+      letters[i].classList.add('wrong');
+      totalErrors++;
+    }
+    wordEls[wordIdx].classList.remove('extra-error');
+    wordIdx++;
+    charIdx = 0;
+    if (mode === 'words' && wordIdx >= limit) { finishTest(); return; }
+    if (wordIdx >= words.length) { finishTest(); return; }
+    updateCaret();
+    broadcastState();
+    return;
+  }
+
+  e.preventDefault();
+  const expected = words[wordIdx]?.[charIdx];
+  const letters = wordEls[wordIdx]?.querySelectorAll('letter');
+  if (!letters) return;
+
+  rawChars++;
+  if (charIdx < letters.length) {
+    if (e.key === expected) {
+      letters[charIdx].className = 'correct';
+      correctChars++;
+    } else {
+      letters[charIdx].className = 'wrong';
+      totalErrors++;
+    }
+    charIdx++;
+  } else {
+    const ex = document.createElement('letter');
+    ex.textContent = e.key;
+    ex.className = 'extra';
+    wordEls[wordIdx].appendChild(ex);
+    charIdx++;
+    totalErrors++;
+  }
+
+  const isLastWord = (mode === 'words' && wordIdx >= limit - 1)
+                  || (mode !== 'words' && wordIdx >= words.length - 1);
+  const wordDone = charIdx >= words[wordIdx]?.length;
+  if (isLastWord && wordDone && mode !== 'zen') {
+    finishTest();
+    return;
+  }
+
+  updateCaret();
+  broadcastState();
+}
+
+function doBackspace(ctrl) {
+  if (ctrl) {
+    if (charIdx === 0 && wordIdx === 0) return;
+    if (charIdx === 0) {
+      wordIdx--;
+      wordEls[wordIdx].querySelectorAll('.extra').forEach(e => e.remove());
+      charIdx = wordEls[wordIdx].querySelectorAll('letter').length;
+    }
+    wordEls[wordIdx].querySelectorAll('letter').forEach(l => l.className = '');
+    wordEls[wordIdx].querySelectorAll('.extra').forEach(e => e.remove());
+    wordEls[wordIdx].classList.remove('extra-error');
+    charIdx = 0;
+    return;
+  }
+  if (charIdx === 0) {
+    if (wordIdx === 0) return;
+    wordIdx--;
+    wordEls[wordIdx].querySelectorAll('.extra').forEach(e => e.remove());
+    charIdx = wordEls[wordIdx].querySelectorAll('letter').length;
+    wordEls[wordIdx].classList.remove('extra-error');
+    return;
+  }
+  charIdx--;
+  const letters = wordEls[wordIdx].querySelectorAll('letter');
+  const extras = wordEls[wordIdx].querySelectorAll('.extra');
+  const wordLen = words[wordIdx].length;
+  if (charIdx >= wordLen) {
+    const extraIdx = charIdx - wordLen;
+    if (extras[extraIdx]) extras[extraIdx].remove();
+  } else {
+    letters[charIdx].className = '';
+  }
+}
+
+// ===== TEST CONTROL =====
+function startTest() {
+  started = true;
+  startTime = Date.now();
+  hintEl.style.opacity = '0';
+
+  if (mode === 'time') {
+    let rem = limit;
+    counterEl.textContent = rem;
+    timerInt = setInterval(() => {
+      rem--;
+      counterEl.textContent = rem;
+      if (rem <= 0) finishTest();
+    }, 1000);
+  }
+
+  wpmInt = setInterval(() => {
+    const elapsed = (Date.now() - startTime) / 60000;
+    const wpm = elapsed > 0 ? Math.round(correctChars / 5 / elapsed) : 0;
+    const rawWpm = elapsed > 0 ? Math.round(rawChars / 5 / elapsed) : 0;
+    wpmHistory.push(wpm);
+    rawHistory.push(rawWpm);
+    if (mpMode) {
+      const totalWords = mode === 'words' ? limit : words.length;
+      const progress = totalWords > 0
+        ? Math.min(1, (wordIdx + (charIdx / (words[wordIdx]?.length || 1))) / totalWords)
+        : 0;
+      players[myId] = { ...players[myId], progress, wpm, done: false };
+      broadcast({ type: 'state', id: myId, name: currentUser, wi: wordIdx, ci: charIdx, progress, wpm });
+      updatePlayersUI();
+    }
+  }, 1000);
+
+  if (mpMode) broadcastStart();
+}
+
+function finishTest() {
+  if (finished) return;
+  finished = true;
+  clearInterval(timerInt);
+  clearInterval(wpmInt);
+
+  const elapsed = (Date.now() - startTime) / 1000;
+  const elMin = elapsed / 60;
+  const wpm = elMin > 0 ? Math.round(correctChars / 5 / elMin) : 0;
+  const raw = elMin > 0 ? Math.round(rawChars / 5 / elMin) : 0;
+  const total = correctChars + totalErrors;
+  const acc = total > 0 ? Math.round(correctChars / total * 100) : 100;
+  const cons = calcConsistency();
+
+  if (mpMode) {
+    players[myId] = { ...players[myId], progress: 1, wpm, done: true };
+    broadcastDone(wpm, acc, elapsed);
+    updatePlayersUI();
+  }
+
+  document.getElementById('r-wpm').textContent = wpm;
+  document.getElementById('r-acc').textContent = acc + '%';
+  document.getElementById('r-raw').textContent = raw;
+  document.getElementById('r-mode').textContent = mode + ' ' + limit;
+  document.getElementById('r-time').innerHTML = Math.round(elapsed) + '<sub>s</sub>';
+  document.getElementById('r-chars').textContent = correctChars + '/' + totalErrors;
+  document.getElementById('r-cons').textContent = cons + '%';
+  document.getElementById('r-err').textContent = totalErrors;
+
+  testContainer.style.display = 'none';
+  resultsEl.style.display = 'block';
+  if (mpMode) showMpResults(wpm, acc, elapsed);
+  drawChart();
+
+  if (FB_CONFIGURED() && window._fbUser && wpm > 0) {
+    try {
+      const uid = window._fbUser.uid;
+      const fns = window._fbFns;
+      const db = window._fbDb;
+      const resultRef = fns.doc(db, 'users', uid, 'results', Date.now().toString());
+      fns.setDoc(resultRef, {
+        wpm, raw, acc, consistency: cons,
+        mode: mode + ' ' + limit, lang,
+        chars: correctChars, errors: totalErrors,
+        time: Math.round(elapsed),
+        timestamp: fns.serverTimestamp()
+      }).catch(() => {});
+      const userRef = fns.doc(db, 'users', uid);
+      fns.getDoc(userRef).then(snap => {
+        const data = snap.data() || {};
+        const updates = { totalTests: (data.totalTests || 0) + 1 };
+        if (wpm > (data.bestWpm || 0)) updates.bestWpm = wpm;
+        fns.setDoc(userRef, updates, { merge: true }).catch(() => {});
+      }).catch(() => {});
+    } catch {}
+  }
+}
+
+function calcConsistency() {
+  if (wpmHistory.length < 2) return 100;
+  const avg = wpmHistory.reduce((a, b) => a + b, 0) / wpmHistory.length;
+  const variance = wpmHistory.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / wpmHistory.length;
+  const sd = Math.sqrt(variance);
+  return Math.max(0, Math.round(100 - (sd / (avg || 1)) * 100));
+}
+
+function drawChart() {
+  const canvas = document.getElementById('wpm-canvas');
+  canvas.width = canvas.parentElement.offsetWidth * 2;
+  canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  const data = wpmHistory.length > 1 ? wpmHistory : [0, 10];
+  const rawData = rawHistory.length > 1 ? rawHistory : [0, 10];
+  const max = Math.max(...data, ...rawData, 10);
+  const W = canvas.width, H = canvas.height;
+  const pad = { t: 10, r: 20, b: 20, l: 30 };
+  const inner = { w: W - pad.l - pad.r, h: H - pad.t - pad.b };
+  ctx.clearRect(0, 0, W, H);
+  const mainC = getComputedStyle(document.documentElement).getPropertyValue('--main').trim();
+  const subC = getComputedStyle(document.documentElement).getPropertyValue('--sub').trim();
+  const textC = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+
+  function drawLine(d, color, dashed = false) {
+    ctx.beginPath();
+    ctx.strokeStyle = color; ctx.lineWidth = dashed ? 2 : 3;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([6,4]); else ctx.setLineDash([]);
+    d.forEach((v, i) => {
+      const x = pad.l + (i / (d.length - 1)) * inner.w;
+      const y = pad.t + inner.h - (v / max) * inner.h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = pad.l + (i / (data.length - 1)) * inner.w;
+    const y = pad.t + inner.h - (v / max) * inner.h;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(pad.l + inner.w, pad.t + inner.h);
+  ctx.lineTo(pad.l, pad.t + inner.h);
+  ctx.closePath();
+  ctx.fillStyle = mainC + '1a';
+  ctx.fill();
+
+  drawLine(rawData, subC, true);
+  drawLine(data, mainC);
+
+  data.forEach((v, i) => {
+    const x = pad.l + (i / (data.length - 1)) * inner.w;
+    const y = pad.t + inner.h - (v / max) * inner.h;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = mainC; ctx.fill();
+    ctx.fillStyle = textC; ctx.font = '20px Roboto Mono';
+    ctx.textAlign = 'center'; ctx.fillText(v, x, y - 8);
+  });
+
+  ctx.fillStyle = subC; ctx.font = '18px Roboto Mono';
+  ctx.textAlign = 'left'; ctx.fillText('wpm', pad.l + 4, pad.t + 16);
+  ctx.fillStyle = subC + 'aa'; ctx.fillText('raw', pad.l + 44, pad.t + 16);
+}
+
+function restart(newWords = true) {
+  // ✅ ENHANCEMENT: Strict host-only restart enforcement
+  if (mpMode && hostId !== myId && newWords !== 'sync') {
+    showNotif('⛔ Faqat host qayta boshlay oladi');
+    return;
+  }
+
+  clearInterval(timerInt);
+  clearInterval(wpmInt);
+  started = false; finished = false; startTime = null;
+  wordIdx = 0; charIdx = 0;
+  correctChars = 0; rawChars = 0; totalErrors = 0;
+  wpmHistory = []; rawHistory = [];
+  scrolled2 = 0;
+  wordsEl.style.top = '0';
+
+  // Reset player stats for new game
+  if (mpMode) {
+    Object.keys(playerStats).forEach(pid => {
+      playerStats[pid] = { wpm: 0, acc: 100, errors: 0 };
+    });
+  }
+
+  if (newWords === true || newWords === false) {
+    words = generateWords();
+    buildWords(words);
+  }
+
+  counterEl.textContent = mode === 'time' ? limit : '';
+  hintEl.style.opacity = '1';
+  testContainer.style.display = 'flex';
+  resultsEl.style.display = 'none';
+  document.getElementById('mp-result-table').style.display = 'none';
+  hiddenInput.value = '';
+  lastInputVal = '';
+  hiddenInput.focus();
+  caretEl.classList.remove('active');
+  updateHostUI();
+
+  if (mpMode) {
+    // Reset all players' progress
+    Object.keys(players).forEach(pid => {
+      players[pid] = { ...players[pid], progress: 0, wpm: 0, done: false };
+    });
+    updatePlayersUI();
+
+    // ✅ ENHANCEMENT: Host broadcasts new words and settings to all players
+    if (hostId === myId && (newWords === true || newWords === false)) {
+      broadcast({ type: 'host_restart', id: myId, words: words, mode, limit, lang, opts });
+      showNotif('🔄 Yangi test barcha o\'yinchilarga yuborildi');
+    }
+  }
+}
+
+// ===== THEME =====
+function cycleTheme() {
+  themeIdx = (themeIdx + 1) % themeKeys.length;
+  const name = themeKeys[themeIdx];
+  const t = THEMES[name];
+  const r = document.documentElement;
+  r.style.setProperty('--bg', t.bg);
+  r.style.setProperty('--sub-bg', t.subBg);
+  r.style.setProperty('--main', t.main);
+  r.style.setProperty('--caret', t.main);
+  r.style.setProperty('--text', t.text);
+  r.style.setProperty('--sub', t.sub);
+  r.style.setProperty('--sub-alt', t.subAlt);
+  r.style.setProperty('--error', t.error);
+  document.body.style.background = t.bg;
+  document.getElementById('theme-label').textContent = name;
+}
+
+// ===== MULTIPLAYER =====
+function toggleMultiplayer() {
+  if (!mpMode) {
+    lobbyEl.style.display = 'flex';
+    lobbyEl.style.flexDirection = 'column';
+    lobbyEl.style.alignItems = 'center';
+    testContainer.style.display = 'none';
+    resultsEl.style.display = 'none';
+    document.getElementById('mpToggleBtn').classList.add('active');
+    refreshOnlineUsers();
+  } else {
+    leaveRoom();
+  }
+}
+
+function createRoom() {
+  roomId = Math.random().toString(36).slice(2, 8).toUpperCase();
+  hostId = currentUser;
+  joinChannel(true);
+  // Update presence with our new roomId
+  if (presenceChannel) {
+    presenceChannel.postMessage({ type: 'online', user: currentUser, roomId: roomId });
+  }
+}
+
+function joinRoom() {
+  const code = document.getElementById('room-join-input').value.trim().toUpperCase();
+  if (!code || code.length < 4) { showNotif('❌ Noto\'g\'ri xona kodi'); return; }
+  roomId = code;
+  hostId = null;
+  joinChannel(false);
+}
+
+function joinChannel(isHost) {
+  if (channel) channel.close();
+
+  // Generate words, but host's words will be authoritative
+  words = generateWords();
+
+  channel = new BroadcastChannel('monkeytype_' + roomId);
+  mpMode = true;
+  myId = currentUser;
+  players = {};
+  players[myId] = { name: currentUser, progress: 0, wpm: 0, done: false };
+  playerStats = {}; // Reset stats
+
+  // ✅ FIX: Set onmessage BEFORE any broadcasts
+  channel.onmessage = (e) => handleMPMessage(e.data);
+
+  lobbyEl.style.display = 'none';
+  testContainer.style.display = 'flex';
+  mpPanelEl.style.display = 'block';
+  document.getElementById('room-info').style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:auto;';
+  document.getElementById('room-id-display').textContent = roomId;
+  document.getElementById('mp-dot').className = 'mp-dot waiting';
+  document.getElementById('mp-status-text').textContent = 'Boshqa o\'yinchilar kutilmoqda...';
+
+  buildWords(words);
+  restart('sync');
+  updatePlayersUI();
+  updateHostUI();
+
+  // Broadcast join with our info — others will reply with 'welcome'
+  broadcast({ type: 'join', id: myId, name: currentUser, words: words, host: isHost ? myId : null, mode, limit, lang, opts });
+
+  showNotif(isHost
+    ? '🏠 Xona yaratildi: ' + roomId + ' — nusxalab do\'stingizga yuboring!'
+    : '✅ Xonaga qo\'shildingiz: ' + roomId);
+}
+
+function leaveRoom() {
+  if (channel) {
+    broadcast({ type: 'leave', id: myId });
+    channel.close();
+    channel = null;
+  }
+  mpMode = false; roomId = null; hostId = null; players = {}; otherCarets = {};
+  mpPanelEl.style.display = 'none';
+  document.getElementById('room-info').style.display = 'none';
+  document.getElementById('mpToggleBtn').classList.remove('active');
+  document.getElementById('mp-dot').className = 'mp-dot';
+  lobbyEl.style.display = 'none';
+  testContainer.style.display = 'flex';
+  restart();
+  updateHostUI();
+  // Update presence: no longer in a room
+  if (presenceChannel) {
+    presenceChannel.postMessage({ type: 'online', user: currentUser, roomId: null });
+  }
+  showNotif('👋 Xonadan chiqdingiz');
+}
+
+function cancelMP() {
+  lobbyEl.style.display = 'none';
+  testContainer.style.display = 'flex';
+  document.getElementById('mpToggleBtn').classList.remove('active');
+}
+
+// ===== MULTIPLAYER MESSAGE HANDLER =====
+// ✅ MAIN FIX: All cases now properly add players to the host's players list
+
+function broadcast(msg) {
+  if (channel) channel.postMessage(msg);
+}
+
+function handleMPMessage(data) {
+  // Ignore own messages
+  if (data.id === myId) return;
+
+  switch (data.type) {
+
+    case 'join': {
+      // ✅ FIX: Host (and everyone already in room) receives 'join' — must add new player
+      players[data.id] = { name: data.name, progress: 0, wpm: 0, done: false };
+      playerStats[data.id] = { wpm: 0, acc: 100, errors: 0 };
+      
+      if (data.host && !hostId) hostId = data.host;
+
+      // Create caret for new player immediately (no rebuild needed)
+      createOtherCaret(data.id);
+      updatePlayersUI();
+      updateMPStatus();
+      showNotif('👤 ' + data.name + ' qo\'shildi!');
+
+      // ✅ ENHANCEMENT: Host responds with authoritative words and settings
+      if (hostId === myId) {
+        // Host sends the current game state to new joiner
+        const roster = Object.entries(players).map(([id, p]) => ({ id, name: p.name, progress: p.progress || 0, wpm: p.wpm || 0 }));
+        broadcast({
+          type: 'welcome',
+          id: myId,
+          name: currentUser,
+          forJoinerId: data.id,
+          words: words,
+          mode: mode,
+          limit: limit,
+          lang: lang,
+          opts: opts,
+          host: hostId || myId,
+          playersList: roster
+        });
+      }
+      break;
+    }
+
+    case 'welcome': {
+      // ✅ ENHANCEMENT: Sync host's authoritative game state
+      if (data.host) hostId = data.host;
+
+      // Add the sender to our players list
+      if (!players[data.id]) {
+        players[data.id] = { name: data.name, progress: 0, wpm: 0, done: false };
+        playerStats[data.id] = { wpm: 0, acc: 100, errors: 0 };
+        createOtherCaret(data.id);
+      }
+
+      // Add ALL players from the roster snapshot
+      if (data.playersList) {
+        data.playersList.forEach(({ id, name, progress, wpm }) => {
+          if (id !== myId) {
+            if (!players[id]) {
+              players[id] = { name, progress: progress || 0, wpm: wpm || 0, done: false };
+              playerStats[id] = { wpm: wpm || 0, acc: 100, errors: 0 };
+              createOtherCaret(id);
+            } else {
+              // Update progress/wpm even if already known
+              players[id].progress = progress || players[id].progress;
+              players[id].wpm = wpm || players[id].wpm;
+            }
+          }
+        });
+      }
+
+      // ✅ ENHANCEMENT: New joiner syncs all game settings from host
+      if (data.forJoinerId === myId && data.words && data.words.length > 0 && !started) {
+        // Sync words and all game settings from host
+        words = data.words;
+        mode = data.mode || mode;
+        limit = data.limit !== undefined ? data.limit : limit;
+        lang = data.lang || lang;
+        opts = data.opts || opts;
+        
+        // Update UI to reflect synced settings
+        document.querySelectorAll('[id^="mode-"]').forEach(b => b.classList.remove('active'));
+        const modeBtn = document.getElementById('mode-' + mode);
+        if (modeBtn) modeBtn.classList.add('active');
+        
+        document.getElementById('lang-name').textContent = lang;
+        document.getElementById('opt-punct').classList.toggle('active', opts.punct);
+        document.getElementById('opt-nums').classList.toggle('active', opts.nums);
+        
+        rebuildWordsAndLimit();
+        buildWords(words);
+        restart('sync');
+        
+        showNotif('🔄 Host so\'zlari va sozlamalari sinxronizatsiya qilindi');
+      } else {
+        // For non-targeted welcome messages, still ensure all carets exist
+        Object.keys(players).forEach(pid => {
+          if (pid !== myId) createOtherCaret(pid);
+        });
+      }
+
+      updatePlayersUI();
+      updateMPStatus();
+      updateHostUI();
+      showNotif('✅ ' + data.name + ' xonada!');
+      break;
+    }
+
+    case 'host_words': {
+      words = data.words;
+      if (data.mode) {
+        mode = data.mode;
+        document.querySelectorAll('[id^="mode-"]').forEach(b => b.classList.remove('active'));
+        const mb = document.getElementById('mode-' + mode);
+        if (mb) mb.classList.add('active');
+      }
+      if (data.limit !== undefined) limit = data.limit;
+      if (data.lang) { lang = data.lang; document.getElementById('lang-name').textContent = lang; }
+      if (data.opts) opts = data.opts;
+      buildWords(words);
+      restart('sync');
+      showNotif('🔄 Host yangi test yubordi');
+      break;
+    }
+
+    case 'host_restart': {
+      // ✅ ENHANCEMENT: Sync all game settings from host
+      words = data.words;
+      mode = data.mode || mode;
+      limit = data.limit !== undefined ? data.limit : limit;
+      lang = data.lang || lang;
+      opts = data.opts || opts;
+      
+      // Update UI to reflect synced settings
+      document.querySelectorAll('[id^="mode-"]').forEach(b => b.classList.remove('active'));
+      const modeBtn = document.getElementById('mode-' + mode);
+      if (modeBtn) modeBtn.classList.add('active');
+      
+      document.getElementById('lang-name').textContent = lang;
+      document.getElementById('opt-punct').classList.toggle('active', opts.punct);
+      document.getElementById('opt-nums').classList.toggle('active', opts.nums);
+      
+      rebuildWordsAndLimit();
+      buildWords(words);
+      restart('sync');
+      
+      // Reset all player stats for new game
+      Object.keys(playerStats).forEach(pid => {
+        playerStats[pid] = { wpm: 0, acc: 100, errors: 0 };
+      });
+      
+      showNotif('🔄 Host qayta boshladi - yangi so\'zlar sinxronizatsiya qilindi');
+      break;
+    }
+
+    case 'state': {
+      if (!players[data.id]) {
+        players[data.id] = { name: data.name, progress: 0, wpm: 0, done: false };
+        createOtherCaret(data.id);
+      }
+      players[data.id].progress = data.progress;
+      players[data.id].wpm = data.wpm;
+      players[data.id].acc = data.acc;
+      players[data.id].errors = data.errors;
+      
+      // Update player stats for tracking
+      playerStats[data.id] = { 
+        wpm: data.wpm, 
+        acc: data.acc || 100, 
+        errors: data.errors || 0 
+      };
+      
+      positionOtherCaret(data.id, data.wi, data.ci);
+      updatePlayersUI();
+      break;
+    }
+
+    case 'start':
+      if (!started) showNotif('▶ ' + data.name + ' boshladi!');
+      break;
+
+    case 'done': {
+      if (!players[data.id]) players[data.id] = { name: data.name, progress: 0, wpm: 0, done: false };
+      players[data.id].done = true;
+      players[data.id].wpm = data.wpm;
+      players[data.id].acc = data.acc;
+      players[data.id].time = data.time;
+      players[data.id].progress = 1;
+      updatePlayersUI();
+      showNotif('🏁 ' + players[data.id].name + ' yakunladi! ' + data.wpm + ' WPM');
+      break;
+    }
+
+    case 'leave': {
+      const lname = players[data.id]?.name || data.id;
+      delete players[data.id];
+      if (otherCarets[data.id]) { otherCarets[data.id].remove(); delete otherCarets[data.id]; }
+      if (data.id === hostId) {
+        // Promote first remaining player as host
+        const remaining = Object.keys(players);
+        hostId = remaining.length > 0 ? remaining[0] : myId;
+        if (hostId === myId) {
+          showNotif('👑 Siz yangi host bo\'ldingiz!');
+          updateHostUI();
+        }
+      }
+      updatePlayersUI();
+      updateMPStatus();
+      showNotif('👋 ' + lname + ' chiqib ketdi');
+      break;
+    }
+  }
+}
+
+function updateHostUI() {
+  const amHost = !mpMode || hostId === myId;
+
+  document.querySelectorAll('#toolbar-inner .tb-btn, #lang-display').forEach(el => {
+    el.style.opacity = amHost ? '' : '0.35';
+    el.style.pointerEvents = amHost ? '' : 'none';
+    el.title = amHost ? '' : 'Faqat host o\'zgartira oladi';
+  });
+
+  if (mpMode && !amHost) {
+    hintEl.innerHTML = '<span style="color:var(--main)">👑 ' + (hostId || 'Host') + ' boshlaguncha kuting...</span> &nbsp;|&nbsp; yozishni boshlaysiz';
+  } else {
+    hintEl.innerHTML = 'boshlash uchun yozing &nbsp;|&nbsp; <kbd>tab</kbd> — qayta boshlash &nbsp;|&nbsp; <kbd>esc</kbd> — to\'xtatish';
+  }
+  hintEl.style.opacity = '1';
+
+  document.querySelectorAll('.action-row .restart-btn').forEach(btn => {
+    btn.style.opacity = amHost ? '' : '0.35';
+    btn.style.pointerEvents = amHost ? '' : 'none';
+    btn.title = amHost ? '' : 'Faqat host qayta boshlay oladi';
+  });
+}
+
+function broadcastState() {
+  if (!mpMode || !started) return;
+  const elapsed = (Date.now() - startTime) / 60000;
+  const wpm = elapsed > 0 ? Math.round(correctChars / 5 / elapsed) : 0;
+  const total = correctChars + totalErrors;
+  const acc = total > 0 ? Math.round(correctChars / total * 100) : 100;
+  const totalWords = mode === 'words' ? limit : words.length;
+  const progress = totalWords > 0
+    ? Math.min(1, (wordIdx + (charIdx / (words[wordIdx]?.length || 1))) / totalWords)
+    : 0;
+  
+  // Update local player stats
+  playerStats[myId] = { wpm, acc, errors: totalErrors, correctChars, rawChars };
+  players[myId] = { ...players[myId], progress, wpm, acc, errors: totalErrors };
+  
+  broadcast({ type: 'state', id: myId, name: currentUser, wi: wordIdx, ci: charIdx, progress, wpm, acc, errors: totalErrors });
+  updatePlayersUI();
+}
+
+function broadcastStart() { broadcast({ type: 'start', id: myId, name: currentUser }); }
+function broadcastDone(wpm, acc, time) { broadcast({ type: 'done', id: myId, name: currentUser, wpm, acc, time }); }
+
+function updatePlayersUI() {
+  const container = document.getElementById('players-progress');
+  container.innerHTML = '';
+  Object.entries(players).forEach(([pid, p]) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    const isMe = pid === myId;
+    const color = isMe ? 'var(--main)' : playerColor(pid);
+    
+    // Get stats from player data or defaults
+    const wpm = p.wpm || 0;
+    const acc = p.acc || (playerStats[pid]?.acc || 100);
+    const errors = p.errors || (playerStats[pid]?.errors || 0);
+    
+    row.innerHTML = `
+      <div class="player-name${isMe ? ' me' : ''}" style="${!isMe ? 'color:' + color : ''}">
+        ${pid === hostId ? '👑 ' : ''}${p.name}${isMe ? ' (siz)' : ''}
+      </div>
+      <div class="player-progress-wrap">
+        <div class="player-progress-bar${isMe ? ' me' : ''}" style="width:${Math.round(p.progress * 100)}%;background:${color}"></div>
+      </div>
+      <div class="player-stats">
+        <div><span class="wpm-val">${wpm}</span> wpm ${p.done ? '✓' : ''}</div>
+        <div class="acc-val">${acc}% aniqlik</div>
+        <div class="err-val">${errors} xato</div>
+      </div>`;
+    container.appendChild(row);
+  });
+}
+
+function updateMPStatus() {
+  const count = Object.keys(players).length;
+  const dot = document.getElementById('mp-dot');
+  if (count > 1) {
+    dot.className = 'mp-dot connected';
+    document.getElementById('mp-status-text').textContent = count + ' o\'yinchi ulangan';
+  } else {
+    dot.className = 'mp-dot waiting';
+    document.getElementById('mp-status-text').textContent = 'Boshqa o\'yinchilar kutilmoqda...';
+  }
+}
+
+function copyRoomId() {
+  if (!roomId) return;
+  navigator.clipboard.writeText(roomId).then(() => showNotif('📋 Xona kodi nusxalandi: ' + roomId));
+}
+
+function showMpResults(myWpm, myAcc, myTime) {
+  const table = document.getElementById('mp-result-table');
+  const body = document.getElementById('mp-result-body');
+  table.style.display = 'block';
+  players[myId] = { ...players[myId], wpm: myWpm, acc: myAcc, time: myTime, done: true };
+  const sorted = Object.entries(players).sort((a, b) => b[1].wpm - a[1].wpm);
+  body.innerHTML = '';
+  sorted.forEach(([pid, p], i) => {
+    const tr = document.createElement('tr');
+    if (i === 0) tr.className = 'winner';
+    const medals = ['🥇','🥈','🥉'];
+    tr.innerHTML = `<td><span class="medal">${medals[i] || (i + 1)}</span></td>
+      <td>${p.name}${pid === myId ? ' (siz)' : ''}</td>
+      <td>${p.wpm || '—'}</td>
+      <td>${p.acc ? p.acc + '%' : '—'}</td>
+      <td>${p.time ? Math.round(p.time) + 's' : '—'}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+// ===== NOTIFICATIONS =====
+function showNotif(msg) {
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ===== EVENT LISTENERS =====
+document.addEventListener('keydown', handleKeydown);
+
+document.getElementById('words-wrap').addEventListener('click', () => hiddenInput.focus());
+document.getElementById('words-wrap').addEventListener('touchend', (e) => {
+  e.preventDefault();
+  hiddenInput.focus();
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#mp-lobby') && !e.target.closest('#header') && !e.target.closest('#auth-screen')) {
+    if (document.getElementById('game-screen').style.display !== 'none') hiddenInput.focus();
+  }
+});
+
+// ===== MOBILE INPUT SUPPORT =====
+let lastInputVal = '';
+hiddenInput.addEventListener('input', (e) => {
+  const val = hiddenInput.value;
+  const prev = lastInputVal;
+
+  if (val.length > prev.length) {
+    const added = val.slice(prev.length);
+    for (const ch of added) {
+      simulateKey(ch);
+    }
+  } else if (val.length < prev.length) {
+    const diff = prev.length - val.length;
+    for (let i = 0; i < diff; i++) simulateKey('Backspace');
+  }
+  lastInputVal = val;
+
+  if (val.length > 50) {
+    hiddenInput.value = val.slice(-20);
+    lastInputVal = hiddenInput.value;
+  }
+});
+
+function simulateKey(key) {
+  if (document.getElementById('auth-screen').style.display !== 'none') return;
+  if (finished) return;
+
+  if (key === 'Backspace') {
+    if (!started) return;
+    doBackspace(false);
+    updateCaret();
+    broadcastState();
+    return;
+  }
+
+  if (key === '\n' || key === '\r') key = ' ';
+  if (key.length !== 1) return;
+
+  if (!started) startTest();
+
+  caretEl.classList.add('active');
+  clearTimeout(caretTimer);
+  caretTimer = setTimeout(() => caretEl.classList.remove('active'), 800);
+
+  if (key === ' ') {
+    if (charIdx === 0) return;
+    const letters = wordEls[wordIdx].querySelectorAll('letter');
+    for (let i = charIdx; i < letters.length; i++) {
+      letters[i].classList.add('wrong');
+      totalErrors++;
+    }
+    wordEls[wordIdx].classList.remove('extra-error');
+    wordIdx++;
+    charIdx = 0;
+    if (mode === 'words' && wordIdx >= limit) { finishTest(); return; }
+    if (wordIdx >= words.length) { finishTest(); return; }
+    updateCaret();
+    broadcastState();
+    return;
+  }
+
+  const expected = words[wordIdx]?.[charIdx];
+  const letters = wordEls[wordIdx]?.querySelectorAll('letter');
+  if (!letters) return;
+
+  rawChars++;
+  if (charIdx < letters.length) {
+    if (key === expected) {
+      letters[charIdx].className = 'correct';
+      correctChars++;
+    } else {
+      letters[charIdx].className = 'wrong';
+      totalErrors++;
+    }
+    charIdx++;
+  } else {
+    const ex = document.createElement('letter');
+    ex.textContent = key;
+    ex.className = 'extra';
+    wordEls[wordIdx].appendChild(ex);
+    charIdx++;
+    totalErrors++;
+  }
+
+  const isLastWord = (mode === 'words' && wordIdx >= limit - 1)
+                  || (mode !== 'words' && wordIdx >= words.length - 1);
+  const wordDone = charIdx >= words[wordIdx]?.length;
+  if (isLastWord && wordDone && mode !== 'zen') {
+    finishTest();
+    return;
+  }
+
+  updateCaret();
+  broadcastState();
+}
+
+function addMobileTapHint() {
+  if (!('ontouchstart' in window)) return;
+  const testArea = document.getElementById('test-area');
+  if (testArea) {
+    testArea.style.cursor = 'pointer';
+    testArea.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      hiddenInput.focus();
+    });
+  }
+  if (!document.getElementById('mobile-kb-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'mobile-kb-btn';
+    btn.textContent = '⌨ Klaviatura';
+    btn.style.cssText = `
+      display:block; margin: 10px auto 0; padding: 10px 24px;
+      background: var(--sub-alt); border: 1px solid var(--sub);
+      border-radius: 8px; color: var(--sub); font-family: 'Roboto Mono', monospace;
+      font-size: 13px; cursor: pointer; touch-action: manipulation;
+    `;
+    btn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      hiddenInput.focus();
+    });
+    btn.addEventListener('click', () => hiddenInput.focus());
+    document.getElementById('test-container').appendChild(btn);
+  }
+}
+</script>
+</body>
+</html>
